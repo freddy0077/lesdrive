@@ -9,3 +9,7 @@ next-env.d.ts
 .local/
 playwright-report/
 test-results/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*

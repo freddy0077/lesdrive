@@ -25,10 +25,10 @@ export default function Privacy() {
       </p>
       <h2>Storage and access</h2>
       <p>
-        Our hosting and database providers process submissions on our behalf.
-        Access is limited to authorised team members. We keep your signup for
-        the relevant launch or onboarding follow-up and remove it when that
-        purpose ends or you withdraw permission. We do not sell your details.
+        LESDRIVE stores your signup details in a private database. Access is
+        limited to authorised team members. We keep your signup for the relevant
+        launch or onboarding follow-up and remove it when that purpose ends or
+        you withdraw permission. We do not sell your details.
       </p>
       <p>
         To limit automated signups, we use a coded version of your network

@@ -1,5 +1,35 @@
 import { createHmac } from "node:crypto";
-import { validate } from "@/lib/interest";
+import { validate, type Entry } from "@/lib/interest";
+
+export const runtime = "nodejs";
+
+async function save(entry: Entry, ip: string): Promise<boolean> {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // Never silently split live records between providers when configuration
+  // is incomplete or a remote request fails.
+  if (!url && !key && !process.env.VERCEL) {
+    const { saveLocal } = await import("@/lib/sqlite");
+    return saveLocal(entry, ip);
+  }
+  if (!url || !key) throw new Error("Supabase configuration missing");
+  const visitor = createHmac("sha256", key).update(ip).digest("hex");
+  const result = await fetch(url + "/rest/v1/rpc/register_interest", {
+    method: "POST",
+    headers: {
+      apikey: key,
+      ...(key.startsWith("sb_secret_")
+        ? {}
+        : { Authorization: "Bearer " + key }),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ entry, visitor }),
+    signal: AbortSignal.timeout(8000),
+  });
+  const saved = result.ok ? await result.json() : null;
+  if (typeof saved !== "boolean") throw new Error("Supabase save failed");
+  return saved;
+}
 
 export async function POST(request: Request) {
   const json = Response.json;
@@ -13,36 +43,16 @@ export async function POST(request: Request) {
     return json({}, { status: 413 });
   const { entry, errors } = validate(await request.json().catch(() => null));
   if (errors) return json({ errors }, { status: 400 });
-  const url = process.env.SUPABASE_URL,
-    key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const unavailable = () => json({}, { status: 503 });
-  if (!url || !key) return unavailable();
   // Vercel replaces the client IP header at its edge. On other hosts require a trusted proxy.
   const ip =
     headers
       .get(process.env.VERCEL ? "x-vercel-forwarded-for" : "x-real-ip")
       ?.split(",")[0]
       .trim() || "local";
-  const visitor = createHmac("sha256", key).update(ip).digest("hex");
   try {
-    const result = await fetch(url + "/rest/v1/rpc/register_interest", {
-      method: "POST",
-      headers: {
-        apikey: key,
-        ...(key.startsWith("sb_secret_")
-          ? {}
-          : { Authorization: "Bearer " + key }),
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ entry, visitor }),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!result.ok) return unavailable();
-    const saved = await result.json();
-    if (saved === false) return json({}, { status: 429 });
-    if (saved !== true) return unavailable();
+    if (!(await save(entry, ip))) return json({}, { status: 429 });
     return json({ ok: true });
   } catch {
-    return unavailable();
+    return json({}, { status: 503 });
   }
 }
