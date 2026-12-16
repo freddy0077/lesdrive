@@ -1,56 +1,66 @@
 "use client";
-import { useState, useEffect, useRef, type FormEvent } from "react";
-import { ArrowRight, CircleCheck } from "lucide-react";
-import { vehicles, roles } from "@/content/site";
+
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowRight, X } from "lucide-react";
+import { roles, vehicles } from "@/content/site";
 import type { Audience, Errors } from "@/lib/interest";
 
+function currentAudience(): Audience | null {
+  if (location.hash === "#partner-signup") return "partner";
+  if (location.hash === "#waitlist") return "customer";
+  return null;
+}
+
 export function InterestForm({ contact }: { contact?: string }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const submission = useRef<AbortController | null>(null);
   const [mode, setMode] = useState<Audience>("customer");
-  const [errors, setErrors] = useState<Errors>({});
+  const [done, setDone] = useState(false);
   const [pending, setPending] = useState(false);
-  const [done, setDone] = useState<Audience | null>(null);
-  const title = useRef<HTMLHeadingElement>(null);
-  const section = useRef<HTMLDivElement>(null);
+  const [errors, setErrors] = useState<Errors>({});
   const partner = mode === "partner";
+
   useEffect(() => {
-    function follow() {
-      const hash = location.hash;
-      if (hash !== "#waitlist" && hash !== "#partner-signup") return;
-      setMode(hash === "#waitlist" ? "customer" : "partner");
-      setErrors({});
-      setDone(null);
-      requestAnimationFrame(() =>
-        title.current?.focus({ preventScroll: true }),
-      );
+    const node = dialog.current!;
+    function sync() {
+      const audience = currentAudience();
+      if (!audience) {
+        node.close();
+        return;
+      }
+      setMode(audience);
+      if (!node.open) node.showModal();
     }
-    function click(e: MouseEvent) {
-      const link = e.target instanceof Element && e.target.closest("a");
-      if (link && link.hash === location.hash && link.pathname === "/")
-        follow();
-    }
-    follow();
-    window.addEventListener("hashchange", follow);
-    document.addEventListener("click", click);
-    return () => {
-      window.removeEventListener("hashchange", follow);
-      document.removeEventListener("click", click);
-    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
   }, []);
-  function select(next: Audience) {
-    if (next === mode) return;
-    setMode(next);
+  function onClose() {
+    submission.current?.abort();
+    setPending(false);
+    if (currentAudience())
+      window.history.replaceState(
+        null,
+        "",
+        location.pathname + location.search,
+      );
     setErrors({});
-    window.history.replaceState(
-      null,
-      "",
-      next === "customer" ? "#waitlist" : "#partner-signup",
-    );
+    setDone(false);
   }
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (pending) return;
     const form = e.currentTarget;
     const data = new FormData(form);
+    const address = String(data.get("contact") ?? "").trim();
+    data.delete("contact");
+    data.set(
+      address.includes("@") || /[a-z]/i.test(address) ? "email" : "phone",
+      address,
+    );
+    const controller = new AbortController();
+    submission.current = controller;
     setPending(true);
     setErrors({});
     try {
@@ -62,8 +72,12 @@ export function InterestForm({ contact }: { contact?: string }) {
           consent: data.has("consent"),
           audience: mode,
         }),
-        signal: AbortSignal.timeout(15000),
+        signal: AbortSignal.any([
+          controller.signal,
+          AbortSignal.timeout(15000),
+        ]),
       });
+      if (controller.signal.aborted) return;
       if (response.status === 429) {
         setErrors({
           form: "Too many attempts. Please try again in 10 minutes.",
@@ -72,6 +86,9 @@ export function InterestForm({ contact }: { contact?: string }) {
       }
       if (response.status === 400) {
         const { errors } = await response.json();
+        if (controller.signal.aborted) return;
+        if (errors.email || errors.phone)
+          errors.contact = errors.email || errors.phone;
         setErrors(errors);
         requestAnimationFrame(() =>
           form.querySelector<HTMLElement>("[aria-invalid=true]")?.focus(),
@@ -79,199 +96,187 @@ export function InterestForm({ contact }: { contact?: string }) {
         return;
       }
       if (!response.ok || !(await response.json()).ok) throw new Error();
+      if (controller.signal.aborted) return;
       form.reset();
-      setDone(mode);
-      requestAnimationFrame(() => {
-        title.current?.focus({ preventScroll: true });
-        section.current?.scrollIntoView({ block: "nearest" });
-      });
+      setDone(true);
+      requestAnimationFrame(() => dialog.current?.querySelector("h2")?.focus());
     } catch {
+      if (controller.signal.aborted) return;
       setErrors({
         form: "We couldn’t save your details. Please try again shortly.",
       });
     } finally {
-      setPending(false);
+      if (submission.current === controller) {
+        submission.current = null;
+        setPending(false);
+      }
     }
   }
-  const attrs = (key: string) => ({
-    name: key,
-    "aria-invalid": !!errors[key],
-    "aria-describedby": errors[key] ? key + "-error" : undefined,
+  const attrs = (name: string) => ({
+    name,
+    "aria-invalid": !!errors[name],
+    "aria-describedby": errors[name] ? name + "-error" : undefined,
   });
-  const error = (key: string) =>
-    errors[key] && (
-      <span className="error" id={key + "-error"}>
-        {errors[key]}
-      </span>
+  const error = (name: string) =>
+    errors[name] && (
+      <p className="error" id={name + "-error"}>
+        {errors[name]}
+      </p>
     );
   return (
-    <div ref={section} className="form-panel relative">
-      <span id="waitlist" />
-      <span id="partner-signup" />
-      <h2 tabIndex={-1} ref={title} aria-live="polite">
-        {done
-          ? "Thank you!"
-          : partner
-            ? "Register as a partner"
-            : "Join the waitlist"}
-      </h2>
-      {done ? (
-        <div className="grid gap-6 mt-6" role="status">
-          <CircleCheck size={44} color="#006379" />
-          <p>
-            {done === "partner"
-              ? "Thanks for your interest in partnering with LESDRIVE. Our team will contact you about the next steps."
-              : "Thanks for joining the LESDRIVE waitlist. We’ll contact you when the service launches in Greater Accra."}
+    <dialog
+      ref={dialog}
+      aria-labelledby="form-title"
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === dialog.current) dialog.current.close();
+      }}
+    >
+      <div className="form-panel">
+        <button
+          type="button"
+          className="close"
+          aria-label="Close"
+          onClick={() => dialog.current?.close()}
+        >
+          <X />
+        </button>
+        <h2 id="form-title" tabIndex={-1}>
+          {done
+            ? "Thank you!"
+            : partner
+              ? "Partner with us"
+              : "Join the waitlist"}
+        </h2>
+        {done ? (
+          <p role="status">
+            {partner
+              ? "We’ve received your details. Our team will contact you about the next steps."
+              : "You’re on the list. We’ll contact you when LESDRIVE launches in Greater Accra."}
           </p>
-          <button className="textlink" onClick={() => setDone(null)}>
-            Back to form
-          </button>
-        </div>
-      ) : (
-        <form noValidate onSubmit={submit}>
-          <fieldset disabled={pending}>
-            <div className="tabs" role="group" aria-label="Signup type">
-              <button
-                type="button"
-                aria-pressed={!partner}
-                onClick={() => select("customer")}
-              >
-                Customer
-              </button>
-              <button
-                type="button"
-                aria-pressed={partner}
-                onClick={() => select("partner")}
-              >
-                Partner
-              </button>
-            </div>
-            <div>
-              <label>
-                Full name
-                <input
-                  {...attrs("name")}
-                  autoComplete="name"
-                  required
-                  maxLength={100}
-                />
-              </label>
-              {error("name")}
-            </div>
-            <p className="hint">Enter your email, phone number or both.</p>
-            <div className="fields">
-              <div>
-                <label>
-                  Email
-                  <input
-                    type="email"
-                    {...attrs("email")}
-                    autoComplete="email"
-                    maxLength={254}
-                  />
-                </label>
-                {error("email")}
-              </div>
-              <div>
-                <label>
-                  Phone
-                  <input
-                    type="tel"
-                    {...attrs("phone")}
-                    autoComplete="tel"
-                    maxLength={32}
-                  />
-                </label>
-                {error("phone")}
-              </div>
-            </div>
-            {partner && (
-              <>
+        ) : (
+          <>
+            <p>
+              {partner
+                ? "Tell us a little about yourself. We’ll contact you about joining our network in Greater Accra."
+                : "Leave your details and we’ll let you know when bookings open in Greater Accra."}
+            </p>
+            <form method="post" noValidate onSubmit={submit}>
+              <fieldset disabled={pending}>
                 <div>
                   <label>
-                    Role
-                    <select {...attrs("partner_role")} required defaultValue="">
-                      <option value="">Choose a role</option>
-                      {roles.map((r) => (
-                        <option key={r}>{r}</option>
-                      ))}
-                    </select>
+                    Full name
+                    <input
+                      {...attrs("name")}
+                      autoComplete="name"
+                      required
+                      maxLength={100}
+                    />
                   </label>
-                  {error("partner_role")}
+                  {error("name")}
                 </div>
-                <div className="fields">
-                  <div>
-                    <label>
-                      Vehicle (optional)
-                      <select {...attrs("vehicle_category")}>
-                        <option value="">Choose a vehicle</option>
-                        {vehicles.map((v) => (
-                          <option key={v}>{v}</option>
-                        ))}
-                      </select>
-                    </label>
-                    {error("vehicle_category")}
-                  </div>
-                  <div>
-                    <label>
-                      Area (optional)
-                      <input maxLength={100} {...attrs("operating_area")} />
-                    </label>
-                    {error("operating_area")}
-                  </div>
+                <div>
+                  <label>
+                    Email or phone number
+                    <input
+                      {...attrs("contact")}
+                      type="text"
+                      inputMode="email"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      required
+                      maxLength={254}
+                    />
+                  </label>
+                  {error("contact")}
                 </div>
-              </>
-            )}
-            <input
-              name="website"
-              className="hidden"
-              tabIndex={-1}
-              autoComplete="off"
-              aria-hidden="true"
-            />
-            <div>
-              <label className="consent">
-                <input
-                  key={mode}
-                  type="checkbox"
-                  required
-                  {...attrs("consent")}
-                />
-                <span>
-                  I agree to be contacted about{" "}
-                  {partner ? "partner onboarding" : "the LESDRIVE launch"}. See
-                  the{" "}
-                  <a href="/privacy" target="_blank" rel="noopener">
-                    privacy notice
-                  </a>
-                  .
-                </span>
-              </label>
-              {error("consent")}
-            </div>
-            <div role="alert">
-              {errors.form && (
-                <p className="error">
-                  {errors.form}{" "}
-                  {contact && (
-                    <a href="#contact" className="underline">
-                      Contact us
-                    </a>
+                {partner && (
+                  <>
+                    <div>
+                      <label>
+                        Role
+                        <select
+                          {...attrs("partner_role")}
+                          required
+                          defaultValue=""
+                        >
+                          <option value="" disabled>
+                            Choose a role
+                          </option>
+                          {roles.map((r) => (
+                            <option key={r}>{r}</option>
+                          ))}
+                        </select>
+                      </label>
+                      {error("partner_role")}
+                    </div>
+                    <div className="fields">
+                      <div>
+                        <label>
+                          Vehicle (optional)
+                          <select {...attrs("vehicle_category")}>
+                            <option value="">Select</option>
+                            {vehicles.map((v) => (
+                              <option key={v}>{v}</option>
+                            ))}
+                          </select>
+                        </label>
+                        {error("vehicle_category")}
+                      </div>
+                      <div>
+                        <label>
+                          Area (optional)
+                          <input maxLength={100} {...attrs("operating_area")} />
+                        </label>
+                        {error("operating_area")}
+                      </div>
+                    </div>
+                  </>
+                )}
+                <div hidden>
+                  <input name="website" tabIndex={-1} autoComplete="off" />
+                </div>
+                <div>
+                  <label className="consent">
+                    <input
+                      key={mode}
+                      type="checkbox"
+                      required
+                      {...attrs("consent")}
+                    />
+                    <span>
+                      I agree to be contacted about{" "}
+                      {partner ? "joining as a partner" : "the LESDRIVE launch"}
+                      . See the{" "}
+                      <a href="/privacy" target="_blank" rel="noopener">
+                        privacy notice
+                      </a>
+                      .
+                    </span>
+                  </label>
+                  {error("consent")}
+                </div>
+                <div role="alert">
+                  {errors.form && (
+                    <p className="error">
+                      {errors.form}{" "}
+                      {contact && <a href={contact}>Contact us</a>}
+                    </p>
                   )}
-                </p>
-              )}
-            </div>
-            <button type="submit" className="btn">
-              {pending
-                ? "Saving…"
-                : partner
-                  ? "Register your interest"
-                  : "Join the waitlist"}
-              <ArrowRight size={19} />
-            </button>
-          </fieldset>
-        </form>
-      )}
-    </div>
+                </div>
+                <button className="btn" type="submit">
+                  {pending
+                    ? "Saving…"
+                    : partner
+                      ? "Register your interest"
+                      : "Join the waitlist"}
+                  <ArrowRight size={19} />
+                </button>
+              </fieldset>
+            </form>
+          </>
+        )}
+      </div>
+    </dialog>
   );
 }

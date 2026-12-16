@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Menu, X, ArrowUpRight } from "lucide-react";
 
 export function Brand() {
   return (
@@ -18,6 +18,7 @@ export function Brand() {
     </Link>
   );
 }
+
 export function Header({ contact }: { contact: boolean }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -51,14 +52,18 @@ export function Header({ contact }: { contact: boolean }) {
           className={open ? "shown" : ""}
           onClick={() => setOpen(false)}
         >
-          <a href="#about">About</a>
-          <a href="#services">Services</a>
           <a href="#how">How it works</a>
-          <a href="#partners">Partners</a>
+          <a href="#partners">For partners</a>
+          <a href="#faqs">FAQs</a>
           {contact && <a href="#contact">Contact</a>}
         </nav>
-        <a className="btn" href="#waitlist" onClick={() => setOpen(false)}>
-          Join the waitlist <ArrowUpRight size={19} />
+        <a
+          href="#waitlist"
+          className="header-link"
+          aria-haspopup="dialog"
+          onClick={() => setOpen(false)}
+        >
+          Join the waitlist <ArrowUpRight size={17} />
         </a>
       </div>
     </header>

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/plus-jakarta-sans/index.css";
+import "@fontsource-variable/dm-sans/index.css";
+import "@fontsource-variable/fraunces/standard.css";
+import "@fontsource-variable/fraunces/standard-italic.css";
 import "./globals.css";
 import { indexable, site } from "@/lib/settings";
 const title = "LESDRIVE | Event transport in Greater Accra";

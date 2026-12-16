@@ -1,6 +1,6 @@
 # LESDRIVE
 
-Pre-launch site for event transport in Greater Accra. Built with Next.js App Router, TypeScript, Tailwind CSS and Supabase Postgres. See the [implementation plan](IMPLEMENTATION_PLAN.md) for release scope.
+Pre-launch site for event transport in Greater Accra. Built with Next.js App Router, TypeScript, Tailwind CSS and Supabase Postgres. The [original plan](IMPLEMENTATION_PLAN.md) covers the launch scope. The updated design uses two signup dialogs, an illustrated itinerary and an FAQ. Link directly to `/#waitlist` for customers or `/#partner-signup` for drivers and vehicle owners. Both dialogs use the same signup API.
 
 ## Run locally
 
@@ -44,4 +44,4 @@ Before launch, submit controlled customer and partner entries on the configured 
 - For weekly signup counts, filter by creation date and audience. No third-party analytics or tracking cookies are configured.
 - Verify removal requests through the supplied contact channel. Check both lists and delete the requested rows and any team exports. Remove contacts after the relevant follow-up ends. Update the notice version in the page and a new RPC migration when the purpose changes.
 - For failed saves, check the route status, hosting logs, configured project URL and RPC permissions. Avoid logging request bodies, keys or contact details. Restore the previous known-good deployment for a rollback and retain the database.
-- Update event types, steps, vehicle categories and roles in `content/site.ts`. The logo comes from the supplied LESDRIVE artwork. The event, driver and vehicle imagery is AI-generated and illustrative. Review it before launch.
+- Update event types, sample journeys, FAQs, vehicle categories and roles in `content/site.ts`. The logo comes from the supplied LESDRIVE artwork. The Accra street scene and driver portrait are AI-generated illustrations. Routes and group sizes are examples. Review the illustrations and examples before launch.

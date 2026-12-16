@@ -1,173 +1,156 @@
 import Image from "next/image";
 import {
   ArrowRight,
-  ArrowDown,
   ArrowUpRight,
-  MapPin,
-  MessagesSquare,
-  Route,
-  ClipboardCheck,
-  BusFront,
-  Car,
-  CarFront,
-  Van,
-  Bus,
-  MessageCircle,
   Mail,
+  MessageCircle,
+  Plus,
 } from "lucide-react";
 import { Brand, Header } from "@/components/header";
-import { Services } from "@/components/services";
+import { SampleRoute } from "@/components/services";
 import { InterestForm } from "@/components/interest-form";
-import { steps, vehicles } from "@/content/site";
+import { events, questions } from "@/content/site";
 import { email, whatsapp, site } from "@/lib/settings";
 
 export const metadata = site ? { alternates: { canonical: "/" } } : {};
-const icons = [Route, MessagesSquare, ClipboardCheck, BusFront];
-const fleet = [Car, CarFront, Van, BusFront, Bus];
+
+function Ghana() {
+  return (
+    <svg aria-hidden="true" width="24" height="16" viewBox="0 0 60 40">
+      <path fill="#ce1126" d="M0 0h60v14H0z" />
+      <path fill="#fcd116" d="M0 13.33h60v14H0z" />
+      <path fill="#006b3f" d="M0 26.67h60V40H0z" />
+      <path d="m30 13.33 1.65 5.1H37l-4.33 3.13 1.65 5.11L30 23.52l-4.32 3.15 1.65-5.11L23 18.43h5.35Z" />
+    </svg>
+  );
+}
+
 export default function Home() {
   return (
     <>
-      <Header contact={!!(email || whatsapp)} />
+      <Header contact={!!(whatsapp || email)} />
       <main>
-        <section className="hero">
-          <picture className="contents">
-            <source media="(max-width: 740px)" srcSet="/accra-mobile.webp" />
+        <section className="wrap hero">
+          <div className="intro">
+            <p className="launch">
+              <Ghana />
+              Launching soon in Greater Accra
+            </p>
+            <h1>
+              Getting there,
+              <br />
+              <em>together.</em>
+            </h1>
+            <p className="lead">
+              Organising a wedding or a church trip? We’ll arrange the cars,
+              vans and buses to get your group there and back.
+            </p>
+            <a className="btn" href="#waitlist" aria-haspopup="dialog">
+              Join the waitlist <ArrowRight size={21} />
+            </a>
+          </div>
+          <picture className="print">
+            <source media="(max-width: 760px)" srcSet="/accra-print-sm.webp" />
             <Image
-              src="/accra.webp"
-              fill
+              src="/accra-print.webp"
+              width={1536}
+              height={1024}
               unoptimized
               loading="eager"
               fetchPriority="high"
-              alt="A white passenger van on a palm-lined drive in Accra"
+              alt="Illustration of guests walking to a minibus near Accra’s Black Star Gate"
             />
           </picture>
-          <div className="wrap relative">
-            <div className="badge">
-              <MapPin size={17} strokeWidth={2.5} /> Coming soon to Greater
-              Accra
-            </div>
-            <h1>
-              Every event.
-              <br />
-              Every guest.
-              <br />
-              <span>One smooth journey.</span>
-            </h1>
-            <p>
-              From weddings to corporate events, LESDRIVE will help you arrange
-              reliable group transport across Greater Accra.
+        </section>
+        <div className="occasions">
+          <ul className="wrap" aria-label="Events we’ll serve">
+            {events.map((name) => (
+              <li key={name}>{name}</li>
+            ))}
+          </ul>
+        </div>
+        <section id="how" className="wrap spread">
+          <div>
+            <h2>How it works</h2>
+            <p className="prose">
+              Tell us where everyone needs to be, when and how many people are
+              coming. One coordinator will plan the pickups and send you a
+              written quote.
             </p>
-            <div className="actions flex gap-4">
-              <a href="#waitlist" className="btn">
-                Join the waitlist <ArrowRight size={20} />
-              </a>
-              <a href="#services" className="btn outline-btn">
-                Explore services <ArrowDown size={18} />
-              </a>
-            </div>
+            <p className="prose">
+              Once you confirm with a deposit, we’ll arrange the drivers and
+              stay in touch on the day.
+            </p>
           </div>
+          <SampleRoute />
         </section>
-        <Services />
-        <section className="tint">
-          <div className="wrap block-pad" id="about">
-            <div className="split">
-              <div>
-                <p className="kicker">About LESDRIVE</p>
-                <h2>One team for your whole trip</h2>
-              </div>
-              <p className="copy">
-                Getting a group across Accra can mean juggling drivers, pickup
-                times and prices. With LESDRIVE, you’ll have one coordinator to
-                arrange your vehicles and keep everyone on schedule.
-              </p>
-            </div>
-            <h3 className="mt-10 mb-5">Planned vehicle options</h3>
-            <ul className="fleet">
-              {vehicles.map((v, i) => {
-                const Icon = fleet[i];
-                return (
-                  <li key={v}>
-                    <Icon size={34} strokeWidth={1.6} />
-                    {v}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </section>
-        <section id="how" className="wrap block-pad">
-          <p className="kicker">How it will work</p>
-          <h2>From planning to pickup</h2>
-          <ol className="steps">
-            {steps.map(([title, body], i) => {
-              const Icon = icons[i];
-              return (
-                <li key={title}>
-                  <div className="flex items-center gap-4">
-                    <Icon size={30} />
-                    <span>0{i + 1}</span>
-                  </div>
-                  <h3>{title}</h3>
-                  <p className="copy">{body}</p>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-        <section className="wrap" id="partners">
-          <div className="partner split">
+        <section id="partners">
+          <div className="wrap spread">
             <Image
-              src="/partner.webp"
-              alt="Driver beside a passenger van"
-              width={1000}
-              height={667}
+              src="/driver-print.webp"
+              width={1200}
+              height={800}
               unoptimized
+              alt="Illustration of a driver at the wheel of a passenger van"
             />
             <div>
-              <p className="kicker">Become a partner</p>
-              <h2>Own a vehicle or drive professionally?</h2>
-              <p className="copy">
-                We’re building a network of drivers and vehicle owners across
-                Greater Accra. Tell us about yourself to hear about onboarding
-                before launch.
+              <h2>Drive with us</h2>
+              <p className="prose">
+                We’re looking for drivers and vehicle owners across Greater
+                Accra. Tell us where you work and what you drive. We’ll get in
+                touch before bookings open.
               </p>
-              <a className="btn" href="#partner-signup">
+              <a
+                href="#partner-signup"
+                aria-haspopup="dialog"
+                className="textlink"
+              >
                 Register your interest <ArrowUpRight size={20} />
               </a>
             </div>
           </div>
         </section>
-        <section className="wrap split block-pad signup">
-          <div className="app-intro">
-            <p className="kicker">The LESDRIVE app</p>
-            <h2>Coming to Android and iOS</h2>
-            <p className="copy">
-              Plan group journeys from your phone. Join the waitlist to hear
-              when the app is ready.
-            </p>
-            <a href="#waitlist" className="textlink">
-              Get launch updates <ArrowRight size={18} />
-            </a>
-            <div className="phone" aria-hidden="true">
-              <BrandArtwork />
-            </div>
+        <section id="faqs" className="wrap spread">
+          <h2>Questions &amp; answers</h2>
+          <div>
+            {questions.map(([question, answer]) => (
+              <details key={question}>
+                <summary>
+                  {question}
+                  <Plus size={20} />
+                </summary>
+                <p>{answer}</p>
+              </details>
+            ))}
           </div>
-          <InterestForm contact={email || whatsapp} />
+        </section>
+        <section className="updates">
+          <div className="wrap">
+            <div>
+              <h2>Hear when we launch</h2>
+              <p>
+                We’ll let you know when LESDRIVE is ready on Android and iOS.
+              </p>
+            </div>
+            <a className="btn" href="#waitlist" aria-haspopup="dialog">
+              Join the waitlist <ArrowRight size={21} />
+            </a>
+          </div>
         </section>
       </main>
       <footer id="contact">
-        <div className="wrap flex items-center justify-between flex-wrap gap-5">
+        <div className="wrap">
           <Brand />
-          <div className="flex gap-6 flex-wrap">
+          <div>
             {email && (
               <a href={"mailto:" + email}>
-                <Mail size={18} />
+                <Mail size={17} />
                 {email}
               </a>
             )}
             {whatsapp && (
               <a href={whatsapp}>
-                <MessageCircle size={18} />
+                <MessageCircle size={17} />
                 WhatsApp
               </a>
             )}
@@ -176,14 +159,7 @@ export default function Home() {
           <small>© {new Date().getFullYear()} LESDRIVE</small>
         </div>
       </footer>
-    </>
-  );
-}
-function BrandArtwork() {
-  return (
-    <>
-      <Image src="/mark.png" width={75} height={78} alt="" unoptimized />
-      <Image src="/word.png" width={150} height={27} alt="" unoptimized />
+      <InterestForm contact={email ? "mailto:" + email : whatsapp} />
     </>
   );
 }
