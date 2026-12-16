@@ -1,0 +1,255 @@
+.login,
+.shell {
+  width: min(90%, 1200px);
+  margin-inline: auto;
+}
+.login {
+  max-width: 390px;
+  padding-block: clamp(64px, 15vh, 185px);
+}
+.login h1,
+.shell h1 {
+  font-size: clamp(34px, 5vw, 60px);
+}
+.login h1 {
+  font-size: 44px;
+  margin: 58px 0 30px;
+}
+.login input {
+  margin-top: 10px !important;
+}
+.login button {
+  margin-block: 24px;
+  width: 100%;
+  height: 52px;
+}
+.login > a:last-child {
+  display: block;
+  width: fit-content;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 15px;
+}
+.shell {
+  padding-bottom: 60px;
+}
+.top,
+.heading,
+.controls,
+.bottom,
+.action,
+.tabs,
+.tabs button,
+.bottom div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.top {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: clamp(32px, 6vw, 82px);
+}
+.action,
+.bottom button {
+  padding: 10px 14px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 5px;
+}
+.action:hover,
+.bottom button:enabled:hover {
+  background: #e9e4d6;
+}
+.heading .action,
+.bottom button {
+  border: 1px solid var(--line);
+}
+.controls {
+  margin-top: 40px;
+  align-items: flex-end;
+}
+.tabs {
+  gap: clamp(16px, 3vw, 40px);
+}
+.tabs button {
+  padding: 14px 0;
+  font-size: 17px;
+  font-weight: 600;
+  border-bottom: 3px solid transparent;
+}
+.tabs button[aria-pressed="true"] {
+  border-color: var(--orange);
+  color: var(--sea);
+}
+.tabs button span {
+  padding: 1px 8px;
+  border-radius: 5px;
+  background: #eae4d6;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.tabs button[aria-pressed="true"] span {
+  background: var(--sea);
+  color: white;
+}
+.search {
+  position: relative;
+  align-self: center;
+  width: min(100%, 330px);
+  margin-bottom: 12px;
+}
+.search svg {
+  position: absolute;
+  left: 13px;
+  top: 14px;
+  pointer-events: none;
+}
+.search input {
+  padding: 10px 12px 10px 41px;
+  width: 100%;
+  border-radius: 5px;
+  border: 1px solid #94a5a4;
+  background: #fffdf8;
+  font-size: 16px;
+}
+.search input::placeholder {
+  color: #526978;
+}
+.list {
+  background: #fffdf8;
+  border: 1px solid var(--line);
+  border-radius: 0 4px 4px 4px;
+}
+.list table {
+  width: 100%;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.list th,
+.list td {
+  padding: 17px 19px;
+}
+.list thead {
+  background: #ebeee7;
+  font-size: 14px;
+}
+.list thead th {
+  white-space: nowrap;
+}
+.list td time {
+  white-space: nowrap;
+}
+.list tbody tr {
+  border-top: 1px solid #193c501a;
+}
+.list tbody tr:hover {
+  background: #f7f6ef;
+}
+.list a {
+  display: block;
+  color: var(--sea);
+  width: fit-content;
+}
+.list a:hover {
+  text-decoration: underline;
+}
+.empty {
+  text-align: center;
+  padding: 75px 20px;
+}
+.empty h2 {
+  font-size: 30px;
+  margin-bottom: 14px;
+}
+.empty p {
+  color: #405865;
+}
+.bottom {
+  font-size: 14px;
+  margin-top: 18px;
+  color: #405865;
+  flex-wrap: wrap;
+}
+.bottom button {
+  display: grid;
+  place-items: center;
+  padding: 10px;
+}
+.bottom button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+@media (max-width: 960px) {
+  .list table,
+  .list tbody {
+    display: block;
+  }
+  .list thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .list tr {
+    display: grid;
+    gap: 8px;
+    padding: 19px;
+  }
+  .list th,
+  .list td {
+    padding: 0;
+  }
+  .list td {
+    display: grid;
+    grid-template-columns: 85px 1fr;
+    gap: 8px;
+  }
+  .list td::before {
+    content: attr(data-label);
+    color: #526978;
+    font-size: 14px;
+  }
+  .list td a {
+    grid-column: 2;
+  }
+  .list tbody th {
+    font-size: 18px;
+  }
+}
+@media (max-width: 680px) {
+  .controls {
+    flex-direction: column-reverse;
+    margin-top: 24px;
+    align-items: stretch;
+  }
+  .tabs {
+    justify-content: start;
+    gap: 22px;
+  }
+  .search {
+    width: 100%;
+    margin: 0;
+  }
+  .top {
+    padding: 18px 0;
+  }
+  .heading h1 {
+    font-size: clamp(28px, 8vw, 42px);
+  }
+  .action {
+    padding: 10px;
+    font-size: 14px;
+    gap: 6px;
+  }
+  .bottom span:last-of-type {
+    font-size: 12px;
+  }
+  .empty h2 {
+    font-size: 25px;
+  }
+}

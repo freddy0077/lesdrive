@@ -1,26 +1,21 @@
+import { remoteStore } from "@/lib/signup-store";
 import { createHmac } from "node:crypto";
 import { validate, type Entry } from "@/lib/interest";
 
 export const runtime = "nodejs";
 
 async function save(entry: Entry, ip: string): Promise<boolean> {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  // Never silently split live records between providers when configuration
-  // is incomplete or a remote request fails.
-  if (!url && !key && !process.env.VERCEL) {
+  const remote = remoteStore();
+  if (!remote) {
     const { saveLocal } = await import("@/lib/sqlite");
     return saveLocal(entry, ip);
   }
-  if (!url || !key) throw new Error("Supabase configuration missing");
+  const { url, key, headers } = remote;
   const visitor = createHmac("sha256", key).update(ip).digest("hex");
   const result = await fetch(url + "/rest/v1/rpc/register_interest", {
     method: "POST",
     headers: {
-      apikey: key,
-      ...(key.startsWith("sb_secret_")
-        ? {}
-        : { Authorization: "Bearer " + key }),
+      ...headers,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ entry, visitor }),

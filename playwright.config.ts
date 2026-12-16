@@ -13,6 +13,7 @@ export default defineConfig({
       url: baseURL,
       env: {
         VERCEL: "",
+        ADMIN_PASSWORD: "lesdrive-browser-test-only",
         SQLITE_PATH: "test-results/signups.sqlite",
         SUPABASE_URL: supabase ? "http://127.0.0.1:3179" : "",
         SUPABASE_SERVICE_ROLE_KEY: supabase ? "local-test" : "",

@@ -1,20 +1,17 @@
 import { PGlite } from "@electric-sql/pglite";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 
 export async function database() {
   const db = new PGlite();
   await db.exec(
     "create role anon; create role authenticated; create role service_role;",
   );
-  await db.exec(
-    await readFile(
-      new URL(
-        "../supabase/migrations/202612160001_interest.sql",
-        import.meta.url,
-      ),
-      "utf8",
-    ),
-  );
+  const dir = new URL("../supabase/migrations/", import.meta.url);
+  for (const file of (await readdir(dir))
+    .filter((name) => name.endsWith(".sql"))
+    .sort()) {
+    await db.exec(await readFile(new URL(file, dir), "utf8"));
+  }
   return db;
 }
 export async function save(db, entry, visitor) {

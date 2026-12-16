@@ -1,8 +1,8 @@
 import { createHmac, randomUUID } from "node:crypto";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, existsSync } from "node:fs";
 import { dirname, resolve, sep } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { Entry } from "./interest.ts";
+import type { Entry, Signup } from "./interest.ts";
 
 const schema = `
   CREATE TABLE IF NOT EXISTS interest_signups (
@@ -39,18 +39,38 @@ const schema = `
     ON CONFLICT(id) DO NOTHING;
 `;
 
-// One short transaction per submission. All server processes share the same
-// rate limit and deduplication rules, including across restarts.
-export function saveLocal(
-  entry: Entry,
-  ip: string,
+function databasePath(
   path = process.env.SQLITE_PATH || ".local/lesdrive.sqlite",
 ) {
   // This path holds private runtime data and must stay out of build traces.
   const file = resolve(/* turbopackIgnore: true */ path);
-  if (file.startsWith(resolve("public") + sep)) {
+  if (file.startsWith(resolve("public") + sep))
     throw new Error("The signup database must be outside public.");
+  return file;
+}
+
+export function readLocal(path?: string) {
+  const file = databasePath(path);
+  if (!existsSync(file)) return [];
+  const db = new DatabaseSync(file, { readOnly: true });
+  try {
+    return db
+      .prepare(
+        `SELECT id, audience, name, email, phone, partner_role, vehicle_category, operating_area,
+      strftime('%Y-%m-%dT%H:%M:%SZ',created_at) as created_at
+      FROM interest_signups ORDER BY created_at DESC, rowid DESC`,
+      )
+      .all()
+      .map((row) => ({ ...row })) as Signup[];
+  } finally {
+    db.close();
   }
+}
+
+// One short transaction per submission. All server processes share the same
+// rate limit and deduplication rules, including across restarts.
+export function saveLocal(entry: Entry, ip: string, path?: string) {
+  const file = databasePath(path);
   mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
   const db = new DatabaseSync(file);
   try {

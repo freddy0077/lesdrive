@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
-import { saveLocal } from "../lib/sqlite.ts";
+import { saveLocal, readLocal } from "../lib/sqlite.ts";
 import { validate } from "../lib/interest.ts";
 
 const customer = validate({
@@ -83,4 +83,15 @@ test("SQLite rejects a path in the site's public directory", () => {
     () => saveLocal(customer, "local", "public/signup.sqlite"),
     /outside public/,
   );
+});
+
+test("dashboard can open an empty store and reads only dashboard fields, newest first", (t) => {
+  const { file, save } = fixture(t);
+  assert.deepEqual(readLocal(file), []);
+  save(customer);
+  save({ ...customer, email: "newest@example.org" });
+  const rows = readLocal(file);
+  assert.equal(rows[0].email, "newest@example.org");
+  assert.match(rows[0].created_at, /Z$/);
+  assert.equal(rows[0].consented_at, undefined);
 });

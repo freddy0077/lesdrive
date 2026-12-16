@@ -13,6 +13,8 @@ export type Entry = {
   operating_area: string | null;
 };
 
+export type Signup = Entry & { id: string; created_at: string };
+
 export function validate(
   body: unknown,
 ): { errors: Errors; entry?: never } | { entry: Entry; errors?: never } {
