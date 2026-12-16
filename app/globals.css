@@ -430,8 +430,34 @@ footer .brand {
   width: 146px;
 }
 footer .wrap > div {
+  width: 100%;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
   gap: 24px;
   flex-wrap: wrap;
+}
+footer small {
+  margin-left: auto;
+}
+.socials,
+.socials ul {
+  display: flex;
+  align-items: center;
+}
+.socials {
+  gap: 18px;
+  font-size: 15px;
+}
+.socials ul {
+  margin-inline: -11px;
+}
+.socials a {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+}
+.socials a:hover {
+  transform: translateY(-2px);
 }
 footer a {
   font-size: 15px;
@@ -767,6 +793,11 @@ select {
   }
   footer .brand {
     width: 140px;
+  }
+  .socials {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px 24px;
   }
   footer .wrap > div {
     gap: 14px;

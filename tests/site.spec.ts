@@ -79,6 +79,29 @@ test("customer validation, retry and stored success", async ({ page }) => {
   await expect(page.getByRole("status")).toContainText("launches");
 });
 
+test("footer links to upcoming lesdrive profiles", async ({ page }) => {
+  await page.goto("/");
+  const socials = page.getByRole("region", { name: "Social media" });
+  await expect(socials).toContainText("Coming soon · @lesdrive");
+  const profiles = {
+    Instagram: "https://www.instagram.com/lesdrive/",
+    Facebook: "https://www.facebook.com/lesdrive",
+    TikTok: "https://www.tiktok.com/@lesdrive",
+    X: "https://x.com/lesdrive",
+    YouTube: "https://www.youtube.com/@lesdrive",
+    LinkedIn: "https://www.linkedin.com/company/lesdrive/",
+  };
+  for (const [name, url] of Object.entries(profiles)) {
+    const link = socials.getByRole("link", {
+      name: name + " (opens in a new tab)",
+      exact: true,
+    });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("href", url);
+    await expect(link).toHaveAttribute("target", "_blank");
+  }
+});
+
 test("no horizontal overflow and privacy is reachable", async ({ page }) => {
   await page.goto("/");
   for (const width of [320, 360, 390, 760, 768, 1024, 1440]) {

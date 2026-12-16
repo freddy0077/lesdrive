@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { Brand, Header } from "@/components/header";
 import { SampleRoute } from "@/components/services";
+import { SocialLinks } from "@/components/social-links";
 import { InterestForm } from "@/components/interest-form";
 import { events, questions } from "@/content/site";
 import { email, whatsapp, site } from "@/lib/settings";
@@ -141,6 +142,7 @@ export default function Home() {
       <footer id="contact">
         <div className="wrap">
           <Brand />
+          <SocialLinks />
           <div>
             {email && (
               <a href={"mailto:" + email}>
@@ -155,8 +157,8 @@ export default function Home() {
               </a>
             )}
             <a href="/privacy">Privacy notice</a>
+            <small>© {new Date().getFullYear()} LESDRIVE</small>
           </div>
-          <small>© {new Date().getFullYear()} LESDRIVE</small>
         </div>
       </footer>
       <InterestForm contact={email ? "mailto:" + email : whatsapp} />
